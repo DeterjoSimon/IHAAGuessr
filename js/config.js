@@ -3,11 +3,19 @@
 // =====================================================================
 export const CONFIG = {
   // ---------------------------------------------------------------
-  //  Shared database (needed so phones + admin see the same game).
-  //  Paste your Firebase web app config here – see README.md.
-  //  While this is null the game runs in LOCAL DEMO MODE: everything
-  //  is stored in this browser only (good for testing in two tabs).
+  //  Shared game server (so phones + admin see the same game).
+  //  Default: HiveMQ's free public MQTT broker – no account needed.
+  //  `topic` is this game's private channel on that shared server;
+  //  change it to any other random text to start completely fresh.
+  //  Add ?demo to the page address to test offline in one browser.
   // ---------------------------------------------------------------
+  mqtt: {
+    url: 'wss://broker.hivemq.com:8884/mqtt',
+    topic: 'ihaa-guessr/fvpgko6ka94w773p',
+  },
+
+  // Optional alternative: Firebase Realtime Database (see README.md).
+  // When set, it is used instead of the MQTT server above.
   firebase: null,
   // firebase: {
   //   apiKey: "…",

@@ -62,6 +62,8 @@ async function start() {
   bindUi();
   $('#demo-badge').hidden = state.store.mode !== 'local';
   state.store.onConnection((ok) => $('#conn').classList.toggle('off', !ok));
+  state.store.own?.('game');
+  state.store.own?.('answerKey');
   state.store.watch('answerKey', (v) => {
     state.answerKey = v;
     render();
@@ -119,7 +121,12 @@ function bindUi() {
 // ------------------------------------------------------------------ data
 function onGame(game) {
   if (!game || !game.roundId) {
-    state.store.set('game', { roundId: 'r1', status: 'playing', startedAt: Date.now() }).catch(console.error);
+    // nothing on the server yet: wait for "Start the game"
+    state.roundUnsubs.forEach((u) => u());
+    state.roundUnsubs = [];
+    state.game = null;
+    state.teams = state.final = state.answers = null;
+    render();
     return;
   }
   const roundChanged = !state.game || state.game.roundId !== game.roundId;
@@ -129,6 +136,8 @@ function onGame(game) {
     state.teams = state.final = state.answers = null;
     state.onlyTeam = null;
     const rid = game.roundId;
+    state.store.own?.(`rounds/${rid}/final`);
+    state.store.own?.(`rounds/${rid}/answers`);
     state.roundUnsubs = [
       state.store.watch(`rounds/${rid}/teams`, (v) => { state.teams = v; render(); }),
       state.store.watch(`rounds/${rid}/final`, (v) => { state.final = v; render(); }),
@@ -181,9 +190,10 @@ async function endGame() {
   const n = Object.keys(state.teams || {}).length;
   if (!confirm(`End the game for all ${n} team(s) and lock in their answers now?`)) return;
   try {
-    // 1) close the game – the database rules stop all further pin changes
+    // 1) close the game – phones stop sending pin changes
     await state.store.update('game', { status: 'ended', endedAt: Date.now() });
-    // 2) register what every team has at this moment
+    // 2) let pin changes that were already on their way arrive, then register what every team has
+    await new Promise((r) => setTimeout(r, 1200));
     const teams = (await state.store.get(roundPath('teams'))) || {};
     await state.store.set(roundPath('final'), teams);
     toast(`Game ended – answers of ${Object.keys(teams).length} team(s) locked in.`);
@@ -224,12 +234,23 @@ async function reopen() {
 }
 
 async function resetGame() {
-  const txt = 'Start a NEW game?\n\nAll players are sent back to the "team name" screen and start from pin 1. (The old results stay stored in the database.)';
-  if (!confirm(txt)) return;
+  const old = state.game;
+  const oldTeamIds = Object.keys(state.teams || {});
+  if (old) {
+    const txt = 'Start a NEW game?\n\nAll players are sent back to the "team name" screen and start from pin 1. The current teams and results are cleared.';
+    if (!confirm(txt)) return;
+  }
   await state.store.set('game', { roundId: newRoundId(), status: 'playing', startedAt: Date.now() });
   state.showKey = false;
   $('#show-key').checked = false;
-  toast('New game started.');
+  toast(old ? 'New game started.' : 'The game is open – players can join now!');
+  if (old) {
+    // tidy up the previous round (best effort; Firebase keeps old rounds)
+    const clear = { [`rounds/${old.roundId}/final`]: null, [`rounds/${old.roundId}/answers`]: null };
+    for (const id of oldTeamIds) clear[`rounds/${old.roundId}/teams/${id}`] = null;
+    // after the phones have switched to the new game
+    setTimeout(() => state.store.update('', clear).catch(() => {}), 3000);
+  }
 }
 
 function startEditKey() {
@@ -261,7 +282,7 @@ function onMapTap(pt) {
 
 // ------------------------------------------------------------------ rendering
 function render() {
-  if (!state.game || !state.map) return;
+  if (!state.map) return;
   renderStatus();
   renderTeams();
   renderKey();
@@ -269,6 +290,19 @@ function render() {
 }
 
 function renderStatus() {
+  if (!state.game) {
+    const pill = $('#status-pill');
+    pill.textContent = '○ Not started';
+    pill.dataset.state = 'ended';
+    $('#stats').replaceChildren();
+    $('#btn-end').hidden = $('#btn-reveal').hidden = $('#btn-reopen').hidden = true;
+    $('#btn-reset').textContent = 'Start the game';
+    $('#btn-reset').className = 'btn btn-success btn-block';
+    $('#game-hint').textContent = 'Players see a "waiting" screen until you start the game. Start it when everybody is ready to join.';
+    return;
+  }
+  $('#btn-reset').textContent = 'Start a new game…';
+  $('#btn-reset').className = 'btn btn-ghost btn-block';
   const st = status();
   const pill = $('#status-pill');
   pill.textContent = { playing: '● Playing', ended: '🔒 Ended – answers locked', revealed: '🎉 Answers revealed' }[st] || st;
@@ -294,7 +328,7 @@ function renderStatus() {
     ended: 'Answers are locked. Press "Reveal answers" to show the right answers and scores on every phone.',
     revealed: 'Players now see the answers, their score and the leaderboard.',
   }[st];
-  const demo = state.store.mode === 'local' ? ' (Demo mode: Firebase is not set up, so only this browser sees the game.)' : '';
+  const demo = state.store.mode === 'local' ? ' (Demo mode: only this browser sees the game.)' : '';
   $('#game-hint').textContent = hint + demo;
 }
 
@@ -303,7 +337,11 @@ function stat(value, label) {
 }
 
 function renderTeams() {
-  if (!state.game) return;
+  if (!state.game) {
+    $('#team-count').textContent = '';
+    $('#teams').replaceChildren(h('p', { class: 'muted' }, 'The game has not been started yet.'));
+    return;
+  }
   const st = status();
   const teams = teamsShown();
   const ids = Object.keys(teams);

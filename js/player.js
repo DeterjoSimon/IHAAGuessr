@@ -75,16 +75,21 @@ function loadMe() {
 function saveMe(me) {
   state.me = me;
   if (me) localStorage.setItem(ME_KEY, JSON.stringify(me));
-  else localStorage.removeItem(ME_KEY);
+  else {
+    localStorage.removeItem(ME_KEY);
+    localStorage.removeItem('ihaa-guessr-team-backup');
+  }
 }
 
 const teamPath = () => `rounds/${state.me.roundId}/teams/${state.me.teamId}`;
 
 // ------------------------------------------------------------------ data flow
 function onGame(game) {
+  state.gameLoaded = true;
   if (!game || !game.roundId) {
-    // very first visit ever: create the game so everybody can join
-    state.store.set('game', { roundId: 'r1', status: 'playing', startedAt: Date.now() }).catch(console.error);
+    // no game yet – the game master starts it from the admin page
+    state.game = null;
+    render();
     return;
   }
   const roundChanged = !state.game || state.game.roundId !== game.roundId;
@@ -126,17 +131,43 @@ function bindRound() {
 function watchTeam() {
   if (state.teamUnsub) state.teamUnsub();
   state.teamLoaded = false;
-  state.teamUnsub = state.store.watch(teamPath(), (t) => {
+  const path = teamPath();
+  state.store.own?.(path);
+  state.teamUnsub = state.store.watch(path, (t) => {
     state.teamLoaded = true;
-    if (!t) {
-      // team no longer exists (database cleared) -> back to the join screen
-      if (state.teamUnsub) state.teamUnsub();
-      state.teamUnsub = null;
-      saveMe(null);
+    if (t) {
+      saveBackup(t);
+    } else {
+      const backup = loadBackup();
+      if (backup) {
+        // the server lost our pins (e.g. it restarted) – put back this phone's copy
+        t = backup;
+        state.store.set(path, backup).catch(console.error);
+      } else {
+        // team no longer exists -> back to the join screen
+        if (state.teamUnsub) state.teamUnsub();
+        state.teamUnsub = null;
+        saveMe(null);
+      }
     }
     state.team = t;
     render();
   });
+}
+
+const BACKUP_KEY = 'ihaa-guessr-team-backup';
+
+function saveBackup(doc) {
+  if (!state.me) return;
+  localStorage.setItem(BACKUP_KEY, JSON.stringify({ roundId: state.me.roundId, teamId: state.me.teamId, doc }));
+}
+
+function loadBackup() {
+  try {
+    const b = JSON.parse(localStorage.getItem(BACKUP_KEY));
+    if (b && state.me && b.roundId === state.me.roundId && b.teamId === state.me.teamId && b.doc) return b.doc;
+  } catch {}
+  return null;
 }
 
 async function onJoin(e) {
@@ -272,8 +303,8 @@ function focusOn(k) {
 
 // ------------------------------------------------------------------ rendering
 function render() {
-  if (!state.game) return showScreen('screen-loading');
-  if (!state.me) return renderJoin();
+  if (!state.gameLoaded) return showScreen('screen-loading');
+  if (!state.game || !state.me) return renderJoin();
   if (!state.team && !state.teamLoaded) return showScreen('screen-loading');
   if (!state.team) return renderJoin();
   renderGame();
@@ -281,13 +312,15 @@ function render() {
 
 function renderJoin() {
   showScreen('screen-join');
-  const open = isPlaying();
+  const open = !!state.game && isPlaying();
   $('#join-form').hidden = !open;
   const box = $('#join-closed');
   box.hidden = open;
   box.replaceChildren();
   if (open) return;
-  if (status() === 'ended') {
+  if (!state.game) {
+    box.append(h('p', { class: 'closed-msg' }, '⏳ Waiting for the game master to start the game…'), h('p', { class: 'muted' }, 'This page updates by itself.'));
+  } else if (status() === 'ended') {
     box.append(h('p', { class: 'closed-msg' }, '⏱ This game has ended. Wait for the next one!'));
   } else {
     box.append(h('p', { class: 'closed-msg' }, '🎉 The answers are revealed. Final leaderboard:'));
