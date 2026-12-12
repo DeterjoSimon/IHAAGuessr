@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 225 1076 1155" id="campus-map" role="img" aria-label="Campus map">
+  <!--
+    Clean redraw of docs/sketch.jpg. Coordinates are the photo's own pixel coordinates,
+    so a point (x, y) here is pixel (x, y) in the sketch. See docs/map-analysis.md.
+  -->
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="11" height="11" patternTransform="rotate(40)">
+      <rect width="11" height="11" fill="#f1e6d2"/>
+      <line x1="0" y1="0" x2="0" y2="11" stroke="#c9ab7c" stroke-width="2.4"/>
+    </pattern>
+    <style>
+      .ground { fill: #e2e9d2; }
+      .offsite { fill: #ecebe6; }
+      .road { fill: #9ba1a7; }
+      .road-edge { fill: none; stroke: #6e747b; stroke-width: 2.2; stroke-linecap: round; }
+      .road-dash { fill: none; stroke: #ffffff; stroke-width: 4; stroke-dasharray: 22 18; stroke-linecap: butt; }
+      .path { fill: #cfc9ba; }
+      .path-edge { fill: none; stroke: #8f8a7c; stroke-width: 2; }
+      .footprint { fill: #faf8f3; stroke: #262a31; stroke-width: 3.6; stroke-linejoin: round; }
+      .room { stroke: #262a31; stroke-width: 1.8; stroke-linejoin: round; }
+      .hall { fill: #f2e3c4; }
+      .class { fill: #dde8f3; }
+      .service { fill: #e8e3f0; }
+      .dorm { fill: url(#hatch); }
+      .nostroke { stroke: none; }
+      .wall { fill: none; stroke: #262a31; stroke-width: 2.4; stroke-linecap: round; }
+      .thin { fill: none; stroke: #262a31; stroke-width: 1.4; stroke-linecap: round; }
+      .gap { fill: none; stroke: #faf8f3; stroke-width: 6; stroke-linecap: butt; }
+      .gap-room { fill: none; stroke: #f2e3c4; stroke-width: 5; stroke-linecap: butt; }
+      .leaf { fill: none; stroke: #262a31; stroke-width: 2.4; stroke-linecap: round; }
+      .table { fill: #ffffff; stroke: #6d6556; stroke-width: 1.2; }
+      .stair { fill: #ffffff; stroke: #262a31; stroke-width: 1.4; }
+      .centre { fill: none; stroke: #c4bdab; stroke-width: 2; stroke-dasharray: 7 7; }
+      .lbl { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 650;
+             fill: #1f2430; text-anchor: middle; dominant-baseline: central;
+             paint-order: stroke; stroke: rgba(255,255,255,0.92); stroke-width: 3.2px; stroke-linejoin: round; }
+      .lbl-big { font-size: 24px; letter-spacing: 2px; }
+      .lbl-ground { font-size: 20px; letter-spacing: 6px; fill: #7f8d69; stroke: none; font-weight: 700; }
+      .badge circle { fill: #1f2430; stroke: #ffffff; stroke-width: 2.5; }
+      .badge text { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 800;
+                    font-size: 15px; fill: #ffffff; text-anchor: middle; dominant-baseline: central; }
+      text { pointer-events: none; user-select: none; }
+    </style>
+  </defs>
+
+  <!-- ============ GROUND ============ -->
+  <rect class="ground" x="40" y="215" width="1100" height="1180"/>
+  <polygon class="offsite" points="40,1368 1126,1212 1140,1212 1140,1395 40,1395"/>
+  <polygon class="offsite" points="1030,215 1140,215 1140,1142 1072,1145"/>
+  <text class="lbl lbl-ground" x="690" y="770">OPEN GROUND</text>
+
+  <!-- ============ ROADS ============ -->
+  <g id="roads">
+    <!-- east path (double line on the right of the sketch) -->
+    <polygon class="path" points="968,215 1030,215 1076,1150 1010,1156"/>
+    <path class="path-edge" d="M968,215 L1012,1150 M1030,215 L1072,1145"/>
+
+    <!-- main road along the bottom -->
+    <polygon class="road" points="40,1241 240,1215 578,1186 1140,1140 1140,1211 578,1263 240,1322 40,1368"/>
+    <!-- side road (cul-de-sac) bottom-left -->
+    <path class="road" d="M174,812 C174,752 256,752 256,812 L284,1232 L200,1234 Z"/>
+
+    <path class="road-edge" d="M40,1241 L200,1220 M282,1211 L578,1186 L1012,1150 M1072,1145 L1140,1140"/>
+    <path class="road-edge" d="M40,1368 L240,1322 L578,1263 L1140,1211"/>
+    <path class="road-edge" d="M200,1220 L174,812 C174,752 256,752 256,812 L282,1211"/>
+    <path class="road-dash" d="M40,1305 L240,1268 L578,1225 L1140,1176"/>
+    <path class="road-dash" d="M215,792 L242,1222"/>
+  </g>
+
+  <!-- ============ WEST COMPLEX ============ -->
+  <g id="west-complex">
+    <polygon class="footprint" points="72,410 290,418 290,297 965,286 965,352 686,357 649,361 452,365 480,640 507,920 507,946 539,1177 374,1205 343,951 336,905 327,800 320,710 81,714"/>
+
+    <!-- Multisalen (incl. its extension east of the short internal wall) -->
+    <path id="r-multisalen" class="room hall" d="M72,410 L290,418 L290,297 L352,300 L387,597 L318,597 L300,611 L82,613 Z"/>
+    <path class="wall" d="M303,515 L318,597"/>
+    <path id="r-musik" class="room class" d="M82,613 L185,612 L183,714 L81,714 Z"/>
+    <path id="r-changing" class="room service" d="M183,634 L318,634 L320,710 L183,712 Z"/>
+
+    <!-- service rooms west of the C corridor -->
+    <path id="r-wc-c" class="room service" d="M345,637 L392,637 L398,704 L344,704 Z"/>
+    <path id="r-vaske" class="room service" d="M344,704 L398,704 L408,800 L343,800 Z"/>
+    <path id="r-lokale" class="room class" d="M327,800 L408,800 L418,905 L337,905 Z"/>
+
+    <!-- long west wall of the dorm corridor -->
+    <path class="wall" d="M352,300 L392,640 L418,905"/>
+
+    <!-- B: L-shaped dorm + Te-stuen in the corner -->
+    <path id="r-testuen" class="room hall" d="M405,330 L505,333 L505,364 L452,365 L458,422 L410,422 Z"/>
+    <path id="r-dorm-b1" class="room dorm" d="M412,425 L458,425 L477,607 L432,607 Z"/>
+    <path id="r-dorm-b2" class="room dorm" d="M505,333 L649,330 L649,361 L505,364 Z"/>
+
+    <!-- small hallway between B and A (doorways left open in the corridor) -->
+    <path class="wall" d="M649,292 L649,301 M649,326 L649,361 M686,290 L686,297 M686,318 L686,357"/>
+
+    <!-- A -->
+    <path id="r-dorm-a" class="room dorm" d="M686,318 L963,311 L964,352 L686,357 Z"/>
+
+    <!-- C -->
+    <path id="r-dorm-c" class="room dorm" d="M432,640 L480,640 L507,920 L465,920 Z"/>
+
+    <!-- D -->
+    <path id="r-dorm-d1" class="room dorm" d="M343,951 L414,951 L437,1192 L374,1205 Z"/>
+    <path class="thin" d="M353,1030 L421,1030 M360,1092 L427,1092"/>
+    <path class="centre" d="M436,962 L459,1180"/>
+    <path id="r-dorm-d2" class="room dorm" d="M457,946 L507,946 L539,1177 L481,1185 Z"/>
+
+    <!-- openings / doors -->
+    <path class="gap" d="M337.5,912 L341.5,944 M507,924 L507,942"/>
+    <path class="gap-room" d="M427,331 L446,331.6"/>
+    <path class="leaf" d="M427,331 L437,347"/>
+    <path class="gap" d="M389.7,611 L391.6,631"/>
+    <path class="leaf" d="M389.7,611 L373,626"/>
+
+    <!-- labels -->
+    <text class="lbl lbl-big" x="186" y="512">MULTISALEN</text>
+    <text class="lbl" x="132" y="664" font-size="15">MUSIK</text>
+    <text class="lbl" x="251" y="673" font-size="12">Changing room</text>
+    <text class="lbl" x="370" y="671" font-size="13">WC</text>
+    <text class="lbl" x="373" y="752" font-size="10.5">Vaskerum</text>
+    <text class="lbl" x="373" y="853" font-size="13">Lokale</text>
+    <text class="lbl" x="458" y="349" font-size="11.5">Te-stuen</text>
+
+    <g class="badge"><circle cx="825" cy="303" r="13"/><text x="825" y="304">A</text></g>
+    <g class="badge"><circle cx="384" cy="490" r="13"/><text x="384" y="491">B</text></g>
+    <g class="badge"><circle cx="428" cy="780" r="13"/><text x="428" y="781">C</text></g>
+    <g class="badge"><circle cx="447" cy="1075" r="13"/><text x="447" y="1076">D</text></g>
+  </g>
+
+  <!-- ============ EAST COMPLEX ============ -->
+  <g id="east-complex">
+    <polygon class="footprint" points="700,445 815,443 816,437 888,437 888,492 955,492 978,1123 746,1148 662,1156 640,979 728,961 734,1039 899,1020 869,632 705,640"/>
+
+    <path id="r-fo" class="room hall" d="M700,445 L815,443 L815,635 L705,640 Z"/>
+    <path class="room service" d="M816,437 L888,437 L888,457 L817,457 Z"/>
+    <path class="room service" d="M817,457 L840,457 L840,492 L817,492 Z"/>
+    <path class="room service" d="M840,457 L888,457 L888,492 L840,492 Z"/>
+    <path id="r-wc-fo" class="room service" d="M855,494 L888,494 L890,578 L855,578 Z"/>
+    <path id="r-crea" class="room class" d="M816,578 L891,578 L894,631 L815,635 Z"/>
+
+    <path id="r-e5" class="room class" d="M888,492 L955,492 L958,580 L890,580 Z"/>
+    <path id="r-stairs" class="room service" d="M891,580 L958,580 L960,637 L903,637 L894,631 Z"/>
+    <g class="thin">
+      <path d="M907,590 L907,626 M915,590 L915,626 M923,590 L923,626 M931,590 L931,626 M939,590 L939,626 M947,590 L947,626"/>
+    </g>
+    <path id="r-e3" class="room class" d="M903,637 L961,637 L964,738 L911,738 Z"/>
+    <path id="r-e2" class="room class" d="M911,738 L964,738 L967,808 L916,808 Z"/>
+    <path id="r-e1" class="room class" d="M916,808 L967,808 L969,879 L921,879 Z"/>
+    <path id="r-rec" class="room service" d="M921,879 L969,879 L973,973 L928,973 Z"/>
+    <path id="r-stuen" class="room hall" d="M928,973 L973,973 L978,1123 L940,1124 Z"/>
+
+    <!-- kitchen hall (walls come from the footprint and its neighbours) -->
+    <path id="r-kitchenhall" class="room hall nostroke" d="M734,1039 L899,1020 L932,1020 L940,1124 L746,1148 Z"/>
+    <path class="room" fill="none" d="M932,1020 L940,1124"/>
+    <path class="thin" d="M781,1090 L934,1070"/>
+    <g class="tables">
+      <rect class="table" x="780" y="1040" width="11" height="13" rx="2"/>
+      <rect class="table" x="810" y="1036" width="11" height="13" rx="2"/>
+      <rect class="table" x="840" y="1033" width="11" height="13" rx="2"/>
+      <rect class="table" x="870" y="1029" width="11" height="13" rx="2"/>
+      <rect class="table" x="782" y="1061" width="11" height="13" rx="2"/>
+      <rect class="table" x="812" y="1058" width="11" height="13" rx="2"/>
+      <rect class="table" x="842" y="1054" width="11" height="13" rx="2"/>
+      <rect class="table" x="872" y="1051" width="11" height="13" rx="2"/>
+      <rect class="table" x="792" y="1098" width="11" height="13" rx="2"/>
+      <rect class="table" x="818" y="1094" width="11" height="13" rx="2"/>
+      <rect class="table" x="844" y="1091" width="11" height="13" rx="2"/>
+      <rect class="table" x="870" y="1087" width="11" height="13" rx="2"/>
+      <rect class="table" x="896" y="1084" width="11" height="13" rx="2"/>
+    </g>
+    <!-- stairs in the kitchen hall -->
+    <rect class="stair" x="739" y="1074" width="40" height="40"/>
+    <path class="thin" d="M739,1082 L779,1082 M739,1090 L779,1090 M739,1098 L779,1098 M739,1106 L779,1106"/>
+    <rect class="stair" x="917" y="1068" width="16" height="32"/>
+    <path class="thin" d="M917,1076 L933,1076 M917,1084 L933,1084 M917,1092 L933,1092"/>
+
+    <path id="r-kokken" class="room service" d="M640,979 L728,961 L746,1147 L662,1156 Z"/>
+
+    <!-- doors -->
+    <path class="gap" d="M891.4,585 L892.6,603"/>
+    <path class="leaf" d="M891.4,585 L875,598"/>
+    <path class="gap" d="M958.4,588 L959.2,608"/>
+    <path class="leaf" d="M958.4,588 L977,601"/>
+
+    <!-- labels -->
+    <text class="lbl" x="758" y="545" font-size="34">FO</text>
+    <text class="lbl" x="872" y="536" font-size="11">WC</text>
+    <text class="lbl" x="855" y="607" font-size="13">Crea</text>
+    <text class="lbl" x="923" y="537" font-size="15">E5</text>
+    <text class="lbl" x="927" y="609" font-size="10">Stairs</text>
+    <text class="lbl" x="934" y="690" font-size="15">E3</text>
+    <text class="lbl" x="940" y="774" font-size="15">E2</text>
+    <text class="lbl" x="944" y="844" font-size="15">E1</text>
+    <text class="lbl" x="948" y="927" font-size="13">REC</text>
+    <text class="lbl" x="957" y="1046" font-size="12">Stuen</text>
+    <text class="lbl" x="693" y="1060" font-size="15">Køkken</text>
+    <text class="lbl" x="846" y="1124" font-size="10.5">Kitchen hall</text>
+  </g>
+</svg>

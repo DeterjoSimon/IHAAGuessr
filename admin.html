@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2430">
+  <meta name="robots" content="noindex">
+  <title>IHAA Guessr – Admin</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin">
+  <!-- login -->
+  <section id="screen-login" class="screen screen-center">
+    <form class="card join-card" id="login-form" autocomplete="off">
+      <div class="logo">IHAA<span>Guessr</span></div>
+      <p class="lead">Game master</p>
+      <label class="field-label" for="pw">Password</label>
+      <input id="pw" type="password" required autocomplete="current-password">
+      <button class="btn btn-primary btn-block" type="submit">Log in</button>
+      <p class="msg error" id="login-msg" hidden>Wrong password.</p>
+    </form>
+  </section>
+
+  <section id="screen-loading" class="screen screen-center" hidden>
+    <div class="spinner" aria-label="Loading"></div>
+  </section>
+
+  <section id="screen-error" class="screen screen-center" hidden>
+    <div class="card join-card">
+      <h2>Something went wrong</h2>
+      <p id="error-text"></p>
+      <button class="btn btn-block" type="button" onclick="location.reload()">Reload</button>
+    </div>
+  </section>
+
+  <!-- dashboard -->
+  <section id="screen-admin" class="screen admin-layout" hidden>
+    <header class="admin-top">
+      <div class="logo small">IHAA<span>Guessr</span> <em>admin</em></div>
+      <div class="status-pill" id="status-pill"></div>
+      <span class="demo-badge" id="demo-badge" hidden title="Firebase is not configured – the game only exists in this browser">DEMO MODE</span>
+      <div class="spacer"></div>
+      <span class="conn" id="conn" title="Connection"></span>
+      <button class="btn btn-ghost btn-sm" id="btn-logout" type="button">Log out</button>
+    </header>
+
+    <aside class="panel">
+      <div class="card">
+        <h3>Game</h3>
+        <div class="stats" id="stats"></div>
+        <div class="stack">
+          <button id="btn-end" class="btn btn-danger btn-block" type="button">End game &amp; lock answers</button>
+          <button id="btn-reveal" class="btn btn-success btn-block" type="button">Reveal answers</button>
+          <button id="btn-reopen" class="btn btn-block" type="button">Re-open game</button>
+          <button id="btn-reset" class="btn btn-ghost btn-block" type="button">Start a new game…</button>
+        </div>
+        <p class="hint" id="game-hint"></p>
+      </div>
+
+      <div class="card">
+        <h3>Teams <span class="count" id="team-count"></span></h3>
+        <p class="hint" id="team-hint">Tap a team to show only its pins on the map.</p>
+        <div id="teams"></div>
+      </div>
+
+      <div class="card">
+        <h3>Answer key</h3>
+        <p class="hint" id="key-status"></p>
+        <ol class="key-list" id="key-list"></ol>
+        <div class="row-buttons">
+          <button id="btn-key-edit" class="btn btn-sm" type="button">Edit on map</button>
+          <button id="btn-key-save" class="btn btn-primary btn-sm" type="button" hidden>Save answer key</button>
+          <button id="btn-key-cancel" class="btn btn-sm" type="button" hidden>Cancel</button>
+          <button id="btn-key-file" class="btn btn-ghost btn-sm" type="button" hidden>Use answers.js</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="admin-map">
+      <div class="map-toolbar">
+        <label>Show <select id="pin-filter"></select></label>
+        <label class="check"><input type="checkbox" id="show-teams" checked> Team pins</label>
+        <label class="check"><input type="checkbox" id="show-key"> Answer key</label>
+        <span class="coord" id="coord"></span>
+      </div>
+      <div class="map-wrap">
+        <div class="map" id="map"></div>
+        <div class="map-controls">
+          <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+          <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+          <button type="button" data-zoom="fit" aria-label="Show whole map" class="fit">⤢</button>
+        </div>
+        <div class="edit-banner" id="edit-banner" hidden></div>
+      </div>
+    </main>
+  </section>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

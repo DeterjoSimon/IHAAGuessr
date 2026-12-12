@@ -1,0 +1,18 @@
+{
+  "rules": {
+    ".read": true,
+    "game": { ".write": true },
+    "answerKey": { ".write": true },
+    "rounds": {
+      "$round": {
+        "teams": {
+          "$team": {
+            ".write": "root.child('game/roundId').val() === $round && root.child('game/status').val() === 'playing'"
+          }
+        },
+        "final": { ".write": true },
+        "answers": { ".write": true }
+      }
+    }
+  }
+}

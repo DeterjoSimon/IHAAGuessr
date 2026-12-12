@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2430">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>IHAA Guessr</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="player">
+  <!-- loading -->
+  <section id="screen-loading" class="screen screen-center">
+    <div class="spinner" aria-label="Loading"></div>
+  </section>
+
+  <!-- join -->
+  <section id="screen-join" class="screen screen-center" hidden>
+    <div class="card join-card">
+      <div class="logo">IHAA<span>Guessr</span></div>
+      <p class="lead">Where on campus was the picture taken? Place one pin per picture on the map – the closer you are, the more points (max 100 per pin).</p>
+      <form id="join-form" autocomplete="off">
+        <label class="field-label" for="team-name">Team name</label>
+        <input id="team-name" name="team" maxlength="30" required placeholder="e.g. The Explorers" enterkeyhint="go">
+        <button class="btn btn-primary btn-block" type="submit">Start guessing</button>
+      </form>
+      <div id="join-closed" hidden></div>
+      <p class="demo-note" id="demo-note" hidden>Local demo mode – the game is only stored in this browser.</p>
+    </div>
+  </section>
+
+  <!-- game -->
+  <section id="screen-game" class="screen game" hidden>
+    <header class="topbar">
+      <div class="team"><span class="conn" id="conn" title="Connection"></span><span id="team-label"></span><span class="demo-badge" id="demo-badge" hidden>DEMO</span></div>
+      <div class="pin-title" id="pin-title"></div>
+    </header>
+    <nav class="chips" id="chips" aria-label="Pins"></nav>
+    <div class="instruction" id="instruction"></div>
+    <div class="map-wrap">
+      <div class="map" id="map"></div>
+      <div class="map-controls">
+        <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+        <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+        <button type="button" data-zoom="fit" aria-label="Show whole map" class="fit">⤢</button>
+      </div>
+      <div class="map-hint" id="map-hint">Pinch to zoom · drag to move · tap to place</div>
+    </div>
+    <footer class="actionbar" id="actionbar">
+      <button class="btn" id="btn-back" type="button">‹ Back</button>
+      <button class="btn btn-primary" id="btn-confirm" type="button">Confirm</button>
+    </footer>
+    <footer class="locked" id="locked" hidden></footer>
+    <footer class="results" id="results" hidden></footer>
+  </section>
+
+  <!-- error -->
+  <section id="screen-error" class="screen screen-center" hidden>
+    <div class="card join-card">
+      <h2>Something went wrong</h2>
+      <p id="error-text"></p>
+      <button class="btn btn-block" type="button" onclick="location.reload()">Reload</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="js/player.js"></script>
+</body>
+</html>
