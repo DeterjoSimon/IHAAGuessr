@@ -7,6 +7,8 @@ and get 0–100 points per picture depending on how close they are.
 - **Players:** `https://deterjosimon.github.io/IHAAGuessr/`
 - **Game master:** `https://deterjosimon.github.io/IHAAGuessr/admin.html` (password in `js/config.js`)
 
+
+biåp b
 ## How a game runs
 
 0. Players open the site and wait until the game master presses **Start the game** on the admin page.
