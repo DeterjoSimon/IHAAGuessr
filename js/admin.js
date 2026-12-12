@@ -17,7 +17,7 @@ const state = {
   final: null, // locked snapshot
   answers: null, // published answers (after reveal)
   answerKey: null, // override saved from this page (database)
-  filter: 'all', // 'all' | 'p1'..'p10'
+  filter: 'all', // 'all' | 'p1'..'pN'
   onlyTeam: null,
   showKey: false,
   showTeams: true,

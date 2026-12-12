@@ -7,8 +7,9 @@ Source: [`sketch.jpg`](sketch.jpg) (1126 × 2000 px photo of the hand drawing).
 The clean map (`assets/campus.svg`) is traced **in the photo's own pixel coordinates**:
 `x` grows to the right, `y` grows downwards, and the SVG `viewBox` is `50 225 1076 1155`
 (the part of the photo that contains the drawing). A pin at (x, y) in the game is the same
-point as pixel (x, y) in `sketch.jpg`. This makes it easy to register the 10 answer pins
-from a marked-up copy of the sketch later.
+point as pixel (x, y) in `sketch.jpg`. The 9 answer pins were registered from the marked-up
+photo [`sketch-pins.jpg`](sketch-pins.jpg) with a perspective fit over 30 shared landmarks
+(mean error ~3 map units).
 
 Orientation is kept exactly as in the photo (the road along the bottom, Køkken bottom-right,
 Multisalen top-left). Only the text is turned upright.

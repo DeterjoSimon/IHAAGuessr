@@ -21,7 +21,7 @@ export const CONFIG = {
   adminPassword: "ihaa-admin",
 
   // Number of pictures / pins per game.
-  pinCount: 10,
+  pinCount: 9,
 
   // Scoring, in map units (1 unit = 1 pixel of docs/sketch.jpg; one E-room is ~55 units wide).
   //  distance <= perfectRadius  -> 100 points
